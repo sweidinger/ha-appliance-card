@@ -9030,6 +9030,19 @@ class ApplianceCard extends HTMLElement {
       norm = errEmpty || ((levelEmpty || levelBEmpty) && !erred) ? "feeder_empty"
         : erred ? "error"
         : feeding ? "feeder_feeding" : "feeder_ready";
+      // A status sensor of the owner's own (a template that says "Lid open",
+      // "Fault", "Please empty" in their language) is sorted by state_map, and
+      // what it names wins over what the card would guess: an empty feeder is
+      // the normal resting state of one that is only filled now and then.
+      // running serves, idle rests, error is a fault; paused, done and delayed
+      // keep their own colours. The tank on the drawing still follows the level.
+      const rawKey = st ? String(rawState).trim() : "";
+      const own = rawKey && cfg.state_map && Object.prototype.hasOwnProperty.call(cfg.state_map, rawKey)
+        ? mappedState(cfg.state_map[rawKey]) : null;
+      if (own && own !== "unknown") {
+        feeding = own === "running";
+        norm = own === "running" ? "feeder_feeding" : own === "idle" ? "feeder_ready" : own;
+      }
       feederEmpty = norm === "feeder_empty";
       // Empty or jammed, the cat is equally unimpressed.
       feederAlert = feederEmpty || norm === "error";

@@ -7216,4 +7216,18 @@ check('texte brut decoche : le libelle de la card',
   check('libelle : echappe', /&lt;b&gt;/.test(render({ ...cfg, toggle_label: '<b>' }, S)), true);
 }
 
+// A feeder's own status sensor, sorted by state_map, wins over the guess.
+{
+  const cfg = { appliance_type: 'pet_feeder', feeder_layout: 'rotary', state_entity: 'sensor.status',
+    level_entity: 'sensor.left', level_max: 3, state_show_raw: true,
+    state_map: { 'Klappe offen': 'running', 'Bereit': 'idle', 'Leer': 'idle', 'Bitte leeren': 'paused', 'Störung': 'error' } };
+  const S = (v, left) => ({ 'sensor.status': { state: v, attributes: {} }, 'sensor.left': { state: String(left), attributes: { unit_of_measurement: 'Teller' } } });
+  check('statut propre : leer ne passe pas pour une alerte', /Behälter leer|Tank empty/.test(render(cfg, S('Leer', 0))), false);
+  check('statut propre : le texte brut s\'affiche', /Leer/.test(render(cfg, S('Leer', 0))), true);
+  check('statut propre : klappe offen sert', /class="[^"]*\brotary feeding\b/.test(render(cfg, S('Klappe offen', 2))), true);
+  check('statut propre : bereit ne sert pas', /class="[^"]*\brotary feeding\b/.test(render(cfg, S('Bereit', 2))), false);
+  check('statut propre : stoerung en rouge', /--error-color/.test(render(cfg, S('Störung', 2))), true);
+  check('statut propre : sans state_map, la devinette reste', /Behälter leer|Tank empty/.test(render({ ...cfg, state_map: undefined, state_show_raw: false }, S('Leer', 0))), true);
+}
+
 report();
