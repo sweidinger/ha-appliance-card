@@ -7528,6 +7528,7 @@ class ApplianceCard extends HTMLElement {
     if (!hass || !this._config) return "";
     const parts = [
       (hass.locale && hass.locale.language) || hass.language || "",
+      (hass.locale && hass.locale.number_format) || "",
       (hass.config && hass.config.unit_system && hass.config.unit_system.temperature) || "",
     ];
     for (const id of this._watchedEntityIds()) {
@@ -7556,8 +7557,15 @@ class ApplianceCard extends HTMLElement {
     // few degrees. Redraw only when something this card shows has moved.
     const sig = this._stateSignature(hass);
     const first = this._lastSignature === undefined;
+    // Home Assistant loads the entity translations after the first render and
+    // then hands over a new formatEntityState. No state moves when that
+    // happens, so the signature alone would keep the raw keys (plate_1) and the
+    // English number format on screen until some entity changed.
+    const fmt = hass ? hass.formatEntityState : undefined;
+    const fmtChanged = this._lastFormatter !== fmt;
+    this._lastFormatter = fmt;
     this._hass = hass;
-    if (!first && sig !== "" && sig === this._lastSignature) return;
+    if (!first && !fmtChanged && sig !== "" && sig === this._lastSignature) return;
     this._lastSignature = sig;
     this._render();
   }

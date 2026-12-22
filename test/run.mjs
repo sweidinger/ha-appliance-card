@@ -7178,4 +7178,26 @@ check('texte brut decoche : le libelle de la card',
   check('editeur image : le champ est propose', /data-field="image"/.test(markup(ed._root)), true);
 }
 
+
+// Home Assistant loads the entity translations after the first render and then
+// passes a new formatEntityState; no state changes with it. The card has to
+// draw again, or the raw key (plate_1) stays on screen.
+{
+  const S = { 'select.p': { state: 'plate_1', attributes: { options: ['plate_1', 'plate_2'] } },
+              'switch.f': { state: 'off', attributes: {} } };
+  const cfg = { type: 'custom:ha-appliance-card', appliance_type: 'pet_feeder', state_entity: 'switch.f',
+                info_entities: [{ entity: 'select.p', label: 'Teller vorne' }] };
+  const c = new Card();
+  c.setConfig(cfg);
+  c.hass = { ...HASS(S), formatEntityState: (st) => st.state };
+  check('traductions : avant chargement, la cle brute', /plate_1/.test(markup(c)), true);
+  c.hass = { ...HASS(S), formatEntityState: (st) => (st.state === 'plate_1' ? 'Teller 1' : st.state) };
+  check('traductions : nouveau formateur, nouveau rendu', /Teller 1/.test(markup(c)), true);
+  const fmt = (st) => 'X';
+  c.hass = { ...HASS(S), formatEntityState: fmt };
+  const before = markup(c);
+  c.hass = { ...HASS(S), formatEntityState: fmt };
+  check('traductions : meme formateur, pas de rendu inutile', markup(c), before);
+}
+
 report();
