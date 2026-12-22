@@ -9768,6 +9768,7 @@ class ApplianceCard extends HTMLElement {
           position: absolute; top: 10px; right: 12px;
           --mdc-icon-size: 24px; color: var(--secondary-text-color, #767676);
         }
+        .conn-badge.connected { color: var(--success-color, #4caf50); }
         .conn-badge.disconnected { color: var(--error-color, #f44336); }
         /* The light sits in the header rather than in the button row: on a
            hood it is the only control, and a full row for it made the card
@@ -10022,7 +10023,7 @@ class ApplianceCard extends HTMLElement {
       : "";
 
     const connBadgeHtml = connectivity !== null
-      ? `<div class="conn-badge ${connectivity ? "" : "disconnected"}"><ha-icon icon="${connectivity ? "mdi:wifi" : "mdi:wifi-off"}"></ha-icon></div>`
+      ? `<div class="conn-badge ${connectivity ? "connected" : "disconnected"}"><ha-icon icon="${connectivity ? "mdi:wifi" : "mdi:wifi-off"}"></ha-icon></div>`
       : "";
 
     const lightBadgeHtml = cap.light && cfg.light_entity

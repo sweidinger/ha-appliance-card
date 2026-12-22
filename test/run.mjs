@@ -7230,4 +7230,12 @@ check('texte brut decoche : le libelle de la card',
   check('statut propre : sans state_map, la devinette reste', /Behälter leer|Tank empty/.test(render({ ...cfg, state_map: undefined, state_show_raw: false }, S('Leer', 0))), true);
 }
 
+// The connection reads at a glance: green while connected, red without.
+{
+  const cfg = { appliance_type: 'pet_feeder', state_entity: 'switch.lid', connectivity_entity: 'binary_sensor.online' };
+  const S = (v) => ({ 'switch.lid': { state: 'off', attributes: {} }, 'binary_sensor.online': { state: v, attributes: {} } });
+  check('connexion : verte quand connectee', /class="conn-badge connected"/.test(render(cfg, S('on'))), true);
+  check('connexion : rouge sinon', /class="conn-badge disconnected"/.test(render(cfg, S('off'))), true);
+}
+
 report();
