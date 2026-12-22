@@ -7200,4 +7200,19 @@ check('texte brut decoche : le libelle de la card',
   check('traductions : meme formateur, pas de rendu inutile', markup(c), before);
 }
 
+// A button can carry its own name, shown beside the icon, and a second name
+// for while its toggle is on.
+{
+  const S = { 'switch.lid': { state: 'off', attributes: {} } };
+  const cfg = { appliance_type: 'pet_feeder', state_entity: 'switch.lid', toggle_entity: 'switch.lid' };
+  const h0 = render(cfg, S);
+  check('libelle : sans nom, rien a cote de l\'icone', /<span class="action-label">/.test(h0), false);
+  const h1 = render({ ...cfg, toggle_label: 'Klappe öffnen', toggle_label_on: 'Klappe schließen' }, S);
+  check('libelle : le nom s\'affiche', /<span class="action-label">Klappe öffnen<\/span>/.test(h1), true);
+  check('libelle : bouton elargi', /class="action-btn labeled"/.test(h1), true);
+  const h2 = render({ ...cfg, toggle_label: 'Klappe öffnen', toggle_label_on: 'Klappe schließen' }, { 'switch.lid': { state: 'on', attributes: {} } });
+  check('libelle : autre nom quand allume', /<span class="action-label">Klappe schließen<\/span>/.test(h2), true);
+  check('libelle : echappe', /&lt;b&gt;/.test(render({ ...cfg, toggle_label: '<b>' }, S)), true);
+}
+
 report();

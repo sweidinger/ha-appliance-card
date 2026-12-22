@@ -9687,6 +9687,17 @@ class ApplianceCard extends HTMLElement {
       // editor does not offer it, since a menu long enough to hold every
       // icon of the card would be a menu nobody reads.
       .map((a) => (a.key && cfg[`${a.key}_icon`] ? { ...a, icon: cfg[`${a.key}_icon`] } : a))
+      // The same goes for the words. An icon alone leaves the owner guessing
+      // what a round button does: "On/off" is wrong for a lid, a play symbol
+      // for a feeder. `toggle_label` (and its siblings) names the button and
+      // shows that name beside the icon; `toggle_label_on` is the name while
+      // the toggle is on ("Close lid" while "Open lid" is lit).
+      .map((a) => {
+        if (!a.key) return a;
+        const named = cfg[`${a.key}_label`];
+        const namedOn = a.on ? cfg[`${a.key}_label_on`] : null;
+        return named || namedOn ? { ...a, label: String(namedOn || named), shown: true } : a;
+      })
       .filter((a) => a.entity && !cap.readOnly);
 
     const spinning = isActiveState(norm);
@@ -9832,6 +9843,8 @@ class ApplianceCard extends HTMLElement {
         .action-btn:hover { background: var(--secondary-background-color, rgba(0,0,0,0.04)); }
         .action-btn.on { color: var(--primary-color, #03a9f4); border-color: var(--primary-color, #03a9f4); }
         .action-btn ha-icon { --mdc-icon-size: 20px; }
+        .action-btn.labeled { width: auto; border-radius: 20px; padding: 0 16px 0 12px; gap: 6px; }
+        .action-btn .action-label { font-size: 14px; font-weight: 500; white-space: nowrap; }
     `;
 
     // An image of the owner's own replaces the drawing: one for every state in
@@ -9990,7 +10003,7 @@ class ApplianceCard extends HTMLElement {
       ? `<div class="actions-row">${actions
           .map(
             (a) =>
-              `<div class="action-btn ${a.on ? "on" : ""}" data-entity="${esc(a.entity)}"${a.option ? ` data-option="${esc(a.option)}"` : ""}${a.value !== undefined && a.value !== null && a.value !== "" ? ` data-value="${esc(a.value)}"` : ""} title="${esc(a.label)}" aria-label="${esc(a.label)}"><ha-icon icon="${esc(a.icon)}"></ha-icon></div>`
+              `<div class="action-btn ${[a.on ? "on" : "", a.shown ? "labeled" : ""].filter(Boolean).join(" ")}" data-entity="${esc(a.entity)}"${a.option ? ` data-option="${esc(a.option)}"` : ""}${a.value !== undefined && a.value !== null && a.value !== "" ? ` data-value="${esc(a.value)}"` : ""} title="${esc(a.label)}" aria-label="${esc(a.label)}"><ha-icon icon="${esc(a.icon)}"></ha-icon>${a.shown ? `<span class="action-label">${esc(a.label)}</span>` : ""}</div>`
           )
           .join("")}</div>`
       : "";
