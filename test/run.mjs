@@ -2493,7 +2493,8 @@ for (const [id, want, icon] of [
   // The climate, humidifier, select and plug the newer types are read from.
   for (const [type, dom] of [['pellet_stove', 'climate'], ['air_conditioner', 'climate'], ['air_conditioner', 'select'], ['air_conditioner', 'switch'],
     ['dehumidifier', 'humidifier'], ['dehumidifier', 'switch'], ['space_heater', 'climate'], ['space_heater', 'switch'],
-    ['towel_warmer', 'climate'], ['towel_warmer', 'select'], ['towel_warmer', 'switch'], ['iron', 'switch'], ['air_fryer', 'switch']])
+    ['towel_warmer', 'climate'], ['towel_warmer', 'select'], ['towel_warmer', 'switch'], ['iron', 'switch'], ['air_fryer', 'switch'],
+    ['pet_feeder', 'switch'], ['pet_feeder', 'input_boolean']])
     check(`editeur : ${type} propose ${dom} dans la liste`, domainsOf(type).includes(dom), true);
   check('editeur : un lave-linge ne propose pas humidifier', domainsOf('washer').includes('humidifier'), false);
 }

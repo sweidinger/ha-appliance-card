@@ -11127,13 +11127,16 @@ class ApplianceCardEditor extends HTMLElement {
       // A tank, a combi boiler and a heat pump are often their integration's
       // own water_heater or climate entity, a stove, an air conditioner and a
       // heater their climate entity, a dehumidifier its humidifier entity, a
-      // towel warmer a select on its pilot wire; and the ones that live on a
+      // towel warmer a select on its pilot wire, a feeder with a lid its lid switch; and the ones that live on a
       // smart plug may be read from the plug itself.
       includeDomains: ["sensor", "binary_sensor"].concat({
         water_heater: ["water_heater"], boiler: ["water_heater"], heat_pump: ["climate", "water_heater"],
         pellet_stove: ["climate"], air_conditioner: ["climate", "select", "switch"], dehumidifier: ["humidifier", "switch"],
         space_heater: ["climate", "switch"], towel_warmer: ["climate", "select", "switch"], iron: ["switch"], air_fryer: ["switch"],
         pet_fountain: ["switch", "fan", "input_boolean"],
+        // A feeder with a lid (Petlibro Polar) is read from the lid's switch:
+        // on while it serves.
+        pet_feeder: ["switch", "input_boolean"],
       }[this._type] || []),
     });
     for (const s of this._sections()) {
